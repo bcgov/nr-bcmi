@@ -51,7 +51,7 @@ jobs:
             echo "No PR number found. Was this push triggered by a squashed PR merge?"
             pr=""
           fi
-          echo "pr=${pr}" >> $GITHUB_OUTPUT
+          echo "pr=${pr}" >> "${GITHUB_OUTPUT}"
       - uses: simbo/msteams-message-card-action@latest
         if: ${{ vars.MS_TEAMS_WEBHOOK_URI }}
         with:

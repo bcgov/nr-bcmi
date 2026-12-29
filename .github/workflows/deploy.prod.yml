@@ -5,7 +5,7 @@ on:
     inputs:
       pr_no:
         description: "PR or tag to deploy (default = 'test')"
-        type: number
+        type: string
         required: false
         default: "test"
 

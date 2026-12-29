@@ -35,21 +35,23 @@ jobs:
           RELEASES=$(helm ls -aq | grep ${{ github.event.repository.name }} || :)
 
           # If releases, then iterate
-          [ -z "${RELEASES}" ]|| for r in ${RELEASES[@]}; do
+          if [ -n "${RELEASES}" ]; then
+            while IFS= read -r r; do
+              # Get last update and convert the date
+              LAST_DEPLOYED=$(helm status "${r}" -o json | jq -r .info.last_deployed)
+              UPDATED=$(date "+%s" -d "${LAST_DEPLOYED}")
 
-            # Get last update and convert the date
-            UPDATED=$(date "+%s" -d <<< echo $(helm status $r -o json | jq -r .info.last_deployed))
-
-            # Compare to cutoff and delete as necessary
-            if [[ ${UPDATED} < ${BEFORE} ]]; then
-              echo -e "\nOlder than cutoff: ${r}"
-              helm uninstall --no-hooks ${r}
-              oc delete pvc/${r}-bitnami-pg-0 || true
-            else
-              echo -e "\nNewer than cutoff: ${r}"
-              echo "No need to delete"
-            fi
-          done
+              # Compare to cutoff and delete as necessary
+              if [[ ${UPDATED} -lt ${BEFORE} ]]; then
+                echo -e "\nOlder than cutoff: ${r}"
+                helm uninstall --no-hooks "${r}"
+                oc delete "pvc/${r}-bitnami-pg-0" || true
+              else
+                echo -e "\nNewer than cutoff: ${r}"
+                echo "No need to delete"
+              fi
+            done <<< "${RELEASES}"
+          fi
 
   tests:
     name: Tests
