@@ -101,9 +101,11 @@ jobs:
           echo "version=${version}"
 
           # Output
-          echo "tag=${tag}" >> $GITHUB_OUTPUT
-          echo "release=${release}" >> $GITHUB_OUTPUT
-          echo "version=${version}" >> $GITHUB_OUTPUT
+          {
+            echo "tag=${tag}"
+            echo "release=${release}"
+            echo "version=${version}"
+          } >> "${GITHUB_OUTPUT}"
 
       ### Deploy
       - name: Install CLI tools from OpenShift Mirror
@@ -120,7 +122,7 @@ jobs:
           # OC Login
           OC_TEMP_TOKEN=$(curl -k -X POST ${{ inputs.oc_server }}/api/v1/namespaces/${{ secrets.oc_namespace }}/serviceaccounts/pipeline/token --header "Authorization: Bearer ${{ secrets.oc_token }}" -d '{"spec": {"expirationSeconds": 600}}' -H 'Content-Type: application/json; charset=utf-8' | jq -r '.status.token' )
 
-          oc login --token=$OC_TEMP_TOKEN --server=${{ inputs.oc_server }}
+          oc login --token="${OC_TEMP_TOKEN}" --server=${{ inputs.oc_server }}
           oc project ${{ secrets.oc_namespace }} # Safeguard!
 
       # Only stop pre-existing deployments on PRs (status = pending-upgrade)
